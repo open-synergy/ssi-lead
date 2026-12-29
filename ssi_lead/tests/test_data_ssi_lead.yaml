@@ -460,3 +460,58 @@ scenarios:
           - ["user_ids", "in", "EVAL: [registry['non_member_user'].id]"]
         save_as: "non_member_role_created"
         expect_count: 1
+
+  - name: "CRM Lead - Stage log records the user who moved the lead"
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "log_user_stage_a"
+        values:
+          name: "Stage Log User Test - A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "log_user_stage_b"
+        values:
+          name: "Stage Log User Test - B"
+          sequence: 2
+
+      - step: "Create user who moves the lead"
+        action: "create"
+        model: "res.users"
+        save_as: "mover"
+        values:
+          name: "Stage Log User Test - Mover"
+          login: "stage_log_user_test_mover@example.com"
+          groups_id:
+            - [4, "REF: base.group_user"]
+            - [4, "REF: ssi_lead.crm_lead_user_group"]
+            - [4, "REF: ssi_lead.crm_lead_all_group"]
+
+      - step: "Create lead on the origin stage"
+        action: "create"
+        model: "crm.lead"
+        save_as: "log_user_lead"
+        values:
+          name: "Stage Log User Test Lead"
+          stage_id: "REC: log_user_stage_a.id"
+
+      - step: "Move the lead to the destination stage as the mover"
+        action: "write"
+        target: "log_user_lead"
+        as_user: "mover"
+        values:
+          stage_id: "REC: log_user_stage_b.id"
+
+      - step: "Assert the destination stage log belongs to the mover"
+        action: "search"
+        model: "crm.lead.stage.log"
+        domain:
+          - ["lead_id", "=", "REC: log_user_lead.id"]
+          - ["stage_id", "=", "REC: log_user_stage_b.id"]
+          - ["user_id", "=", "REC: mover.id"]
+        save_as: "mover_stage_log"
+        expect_count: 1

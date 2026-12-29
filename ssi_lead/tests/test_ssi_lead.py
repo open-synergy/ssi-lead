@@ -13,46 +13,16 @@ class TestSsiLead(YamlTransactionCase):
     """Tests of the lead enhancement models."""
 
     def test_ssi_lead(self):
+        """Run the YAML scenarios of the lead enhancement models."""
         self.run_yaml_scenario("test_data_ssi_lead.yaml")
 
-    def test_member_role_accepts_non_team_member(self):
-        """A user who is not a member of the sales team must still be
-        assignable to a crm.team.member_role line for that team.
-        """
-        member_user = self.env["res.users"].create(
-            {
-                "name": "Member Role Constraint Test - Member",
-                "login": "member_role_constraint_member@example.com",
-            }
-        )
-        outsider_user = self.env["res.users"].create(
-            {
-                "name": "Member Role Constraint Test - Outsider",
-                "login": "member_role_constraint_outsider@example.com",
-            }
-        )
-        team = self.env["crm.team"].create(
-            {
-                "name": "Member Role Constraint Test Team",
-                "member_ids": [(6, 0, [member_user.id])],
-            }
-        )
-        role = self.env["crm_team_role"].create(
-            {"name": "Constraint Test Role", "code": "CTR"}
-        )
-
-        member_role = self.env["crm.team.member_role"].create(
-            {
-                "team_id": team.id,
-                "role_id": role.id,
-                "user_ids": [(6, 0, [member_user.id, outsider_user.id])],
-            }
-        )
-
-        self.assertIn(outsider_user, member_role.user_ids)
-
     def test_reminder_count_persists_to_db(self):
-        """reminder_count must be written to DB after _send_notification so that
+        """The reminder count is persisted and still caps the next cron run.
+
+        Python test, trigger ``P14`` (``L-27``): the ORM cache must be empty
+        before the second call of ``_check_and_send_reminders``.
+
+        reminder_count must be written to DB after _send_notification so that
         a fresh ORM env (simulating the next cron run) still sees the cap.
 
         The YAML scenario 'Reminder count caps notifications' passes even with
@@ -335,42 +305,6 @@ class TestSsiLead(YamlTransactionCase):
         lead.write({"stage_id": stage_d.id})
 
         self.assertEqual(lead.stage_id, stage_d)
-
-    def test_stage_log_user_id_follows_writer(self):
-        """crm.lead.stage.log.user_id must record the user who performed
-        the stage transition, not always the record creator/admin.
-        """
-        stage_a = self.env["crm.stage"].create(
-            {"name": "Stage Log User Test - A", "sequence": 1}
-        )
-        stage_b = self.env["crm.stage"].create(
-            {"name": "Stage Log User Test - B", "sequence": 2}
-        )
-        mover = self.env["res.users"].create(
-            {
-                "name": "Stage Log User Test - Mover",
-                "login": "stage_log_user_test_mover@example.com",
-                "groups_id": [
-                    (4, self.env.ref("base.group_user").id),
-                    (4, self.env.ref("ssi_lead.crm_lead_user_group").id),
-                    (4, self.env.ref("ssi_lead.crm_lead_all_group").id),
-                ],
-            }
-        )
-        lead = self.env["crm.lead"].create(
-            {"name": "Stage Log User Test Lead", "stage_id": stage_a.id}
-        )
-
-        lead.with_user(mover).write({"stage_id": stage_b.id})
-
-        log = self.env["crm.lead.stage.log"].search(
-            [
-                ("lead_id", "=", lead.id),
-                ("stage_id", "=", stage_b.id),
-            ],
-            limit=1,
-        )
-        self.assertEqual(log.user_id, mover)
 
     def test_stage_restriction_requires_from_or_to_stage(self):
         """crm.team.stage_restriction must reject a line where both
