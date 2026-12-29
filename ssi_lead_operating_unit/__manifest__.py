@@ -16,11 +16,13 @@
     "depends": [
         "ssi_lead",
         "ssi_operating_unit_mixin",
+        "web_tour",
     ],
     "data": [
         "security/res_groups/crm_lead.xml",
         "security/ir_rule/crm_lead.xml",
         "views/crm_lead.xml",
+        "views/assets.xml",
     ],
     "demo": [],
 }
