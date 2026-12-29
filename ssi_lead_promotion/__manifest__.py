@@ -16,8 +16,10 @@
     "depends": [
         "ssi_lead",
         "ssi_promotion",
+        "web_tour",
     ],
     "data": [
+        "views/assets.xml",
         "views/crm_lead_views.xml",
     ],
     "demo": [],

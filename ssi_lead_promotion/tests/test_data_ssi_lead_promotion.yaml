@@ -44,11 +44,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving first promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve first promotion code"
         action: "call"
@@ -73,11 +73,11 @@ scenarios:
         target: "code_2"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving second promotion code"
-        action: "call"
-        target: "code_2"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve second promotion code"
         action: "call"
@@ -135,11 +135,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving first promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve first promotion code"
         action: "call"
@@ -160,11 +160,11 @@ scenarios:
         target: "code_2"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving second promotion code"
-        action: "call"
-        target: "code_2"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve second promotion code"
         action: "call"
@@ -185,11 +185,11 @@ scenarios:
         target: "code_3"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving third promotion code"
-        action: "call"
-        target: "code_3"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve third promotion code"
         action: "call"
@@ -263,11 +263,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve promotion code"
         action: "call"

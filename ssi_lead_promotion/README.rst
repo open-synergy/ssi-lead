@@ -14,6 +14,10 @@ matching.
 The relation is claim information only. It does not redeem the codes, does
 not create any promotion code usage, and does not deduct any amount.
 
+Work Instruction
+================
+
+* `Create Lead (Promotion) <docs/crm_lead/01-create.html>`_
 
 Bug Tracker
 ===========
