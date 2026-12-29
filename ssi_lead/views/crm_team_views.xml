@@ -21,6 +21,16 @@
                         <field name="user_ids" widget="many2many_tags" />
                         <field name="number_of_reminder" />
                     </tree>
+                    <form>
+                        <group>
+                            <field name="stage_id" />
+                            <field name="days_on_stage" />
+                            <field name="hours_on_stage" />
+                            <field name="email_template_id" />
+                            <field name="user_ids" widget="many2many_tags" />
+                            <field name="number_of_reminder" />
+                        </group>
+                    </form>
                 </field>
             </page>
             <page name="member_roles" string="Member Roles">
@@ -29,6 +39,12 @@
                         <field name="role_id" />
                         <field name="user_ids" widget="many2many_tags" />
                     </tree>
+                    <form>
+                        <group>
+                            <field name="role_id" />
+                            <field name="user_ids" widget="many2many_tags" />
+                        </group>
+                    </form>
                 </field>
             </page>
             <page name="stage_restrictions" string="Stage Restrictions">
