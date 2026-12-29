@@ -6,6 +6,10 @@
 Lead + Work Log Integration
 ===========================
 
+Work Instruction
+================
+
+* `Create Lead (Work Log) <docs/crm_lead/01-create.html>`_
 
 Installation
 ============
