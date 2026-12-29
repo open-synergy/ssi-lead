@@ -7,6 +7,11 @@ Lead + Risk Analysis
 ====================
 
 
+Work Instruction
+================
+
+* `Create Lead (Risk Analysis) <docs/crm_lead/01-create.html>`_
+
 Installation
 ============
 

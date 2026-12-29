@@ -16,9 +16,10 @@
     "depends": [
         "ssi_lead",
         "ssi_risk_analysis",
+        "web_tour",
     ],
     "data": [
-        # "views/crm_lead_views.xml",
+        "views/assets.xml",
     ],
     "demo": [],
 }

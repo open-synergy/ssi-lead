@@ -9,5 +9,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSsiLeadRiskAnalysis(YamlTransactionCase):
+    """Scenario tests for risk analysis on ``crm.lead``."""
+
     def test_ssi_lead_risk_analysis(self):
+        """Run the lead with risk analysis mixin scenario."""
         self.run_yaml_scenario("test_data_ssi_lead_risk_analysis.yaml")
