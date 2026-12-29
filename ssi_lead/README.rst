@@ -7,6 +7,12 @@ Lead Enhancement
 ================
 
 
+Work Instruction
+================
+
+* `Create Lead <docs/crm_lead/index.html>`_
+
+
 Installation
 ============
 

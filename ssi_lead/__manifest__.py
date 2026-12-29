@@ -15,6 +15,7 @@
     "application": False,
     "depends": [
         "crm",
+        "web_tour",
         "ssi_master_data_mixin",
         "ssi_sequence_mixin",
         "ssi_product",
@@ -35,6 +36,7 @@
         "data/ir_sequence_data.xml",
         "data/sequence_template_data.xml",
         "data/ir_cron_data.xml",
+        "views/assets.xml",
         "views/crm_lead_views.xml",
         "views/crm_team_role_views.xml",
         "views/crm_team_views.xml",
