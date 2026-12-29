@@ -6,6 +6,10 @@
 Lead - Operating Unit
 =====================
 
+Work Instruction
+================
+
+* `Create Lead (Operating Unit) <docs/crm_lead/01-create.html>`_
 
 Installation
 ============
