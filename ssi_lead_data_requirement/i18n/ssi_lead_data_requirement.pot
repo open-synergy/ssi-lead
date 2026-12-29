@@ -24,7 +24,7 @@ msgid "Data Requirement Status"
 msgstr ""
 
 #. module: ssi_lead_data_requirement
-#: model:ir.model.fields,field_description:ssi_lead_data_requirement.field_crm_lead__data_requirement_ids
+#: model:ir.model.fields,field_description:ssi_lead_data_requirement.field_crm_lead__data_requirement_document_ids
 msgid "Data Requirements"
 msgstr ""
 
