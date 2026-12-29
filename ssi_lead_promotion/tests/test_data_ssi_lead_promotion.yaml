@@ -37,6 +37,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-001"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm first promotion code"
@@ -66,6 +67,7 @@ scenarios:
         save_as: "code_2"
         values:
           name: "LEAD-PROMO-002"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm second promotion code"
@@ -128,6 +130,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-101"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm first promotion code"
@@ -153,6 +156,7 @@ scenarios:
         save_as: "code_2"
         values:
           name: "LEAD-PROMO-102"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm second promotion code"
@@ -178,6 +182,7 @@ scenarios:
         save_as: "code_3"
         values:
           name: "LEAD-PROMO-103"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm third promotion code"
@@ -256,6 +261,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-201"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm promotion code"
