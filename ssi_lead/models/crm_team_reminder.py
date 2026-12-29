@@ -6,6 +6,11 @@ from odoo import fields, models
 
 
 class CrmTeamReminder(models.Model):  # pylint: disable=too-few-public-methods
+    """
+    Reminder template of a sales team, copied into the reminders of each
+    lead created for that team.
+    """
+
     _name = "crm.team.reminder"
     _description = "CRM Sales Team Reminder"
     _order = "stage_id, days_on_stage, hours_on_stage"

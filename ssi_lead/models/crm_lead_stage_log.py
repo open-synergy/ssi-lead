@@ -6,6 +6,11 @@ from odoo import fields, models
 
 
 class CrmLeadStageLog(models.Model):  # pylint: disable=too-few-public-methods
+    """
+    History of the stage moves of a lead: which stage it entered, when,
+    and which user moved it.
+    """
+
     _name = "crm.lead.stage.log"
     _description = "CRM Lead Stage Log"
     _order = "date desc"

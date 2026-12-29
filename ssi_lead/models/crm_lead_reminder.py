@@ -6,6 +6,13 @@ from odoo import fields, models
 
 
 class CrmLeadReminder(models.Model):  # pylint: disable=too-few-public-methods
+    """
+    Reminder schedule of one lead: which users to notify, with which
+    email template, after how long on a given stage and how many times.
+    Records are copied from the sales team reminders when the lead is
+    created.
+    """
+
     _name = "crm.lead.reminder"
     _description = "CRM Lead Reminder"
     _order = "stage_id, days_on_stage, hours_on_stage"
@@ -64,6 +71,16 @@ class CrmLeadReminder(models.Model):  # pylint: disable=too-few-public-methods
     )
 
     def _send_notification(self, lead):
+        """
+        Post one reminder message on the lead to the reminder users.
+
+        Do nothing when the email template or the users are missing.
+        When a message is posted, link it to ``message_ids``, increment
+        ``reminder_count`` and commit the current database transaction
+        (``self.env.cr.commit()``).
+
+        :param lead: ``crm.lead`` record the message is posted on
+        """
         self.ensure_one()
         if not self.email_template_id or not self.user_ids:
             return
