@@ -20,7 +20,7 @@ addon | version | maintainers | summary
 --- | --- | --- | ---
 [ssi_lead](ssi_lead/) | 14.0.2.19.6 |  | Lead Enhancement
 [ssi_lead_data_requirement](ssi_lead_data_requirement/) | 14.0.1.3.2 |  | Lead - Data Requirement Integration
-[ssi_lead_operating_unit](ssi_lead_operating_unit/) | 14.0.1.1.1 |  | Lead - Operating Unit
+[ssi_lead_operating_unit](ssi_lead_operating_unit/) | 14.0.1.1.2 |  | Lead - Operating Unit
 [ssi_lead_project](ssi_lead_project/) | 14.0.1.2.1 |  | Lead + Project Integration
 [ssi_lead_promotion](ssi_lead_promotion/) | 14.0.1.0.1 |  | Lead + Promotion
 [ssi_lead_related_attachment](ssi_lead_related_attachment/) | 14.0.1.0.1 |  | Lead - Related Attachment Integration
