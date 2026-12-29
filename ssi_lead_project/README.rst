@@ -7,6 +7,11 @@ Lead Enhancement
 ================
 
 
+Work Instruction
+================
+
+* `Create Lead (Project Task) <docs/crm_lead/01-create.html>`_
+
 Installation
 ============
 

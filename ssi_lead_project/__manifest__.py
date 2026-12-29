@@ -16,7 +16,10 @@
     "depends": [
         "ssi_lead",
         "ssi_task_mixin",
+        "web_tour",
     ],
-    "data": [],
+    "data": [
+        "views/assets.xml",
+    ],
     "demo": [],
 }
