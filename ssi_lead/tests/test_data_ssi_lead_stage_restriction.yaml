@@ -1,0 +1,680 @@
+scenarios:
+  - name:
+      "A stage transition that matches no configured restriction rule must succeed as
+      usual."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Test - Unlisted A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_d"
+        values:
+          name: "Stage Restriction Test - Unlisted D"
+          sequence: 2
+
+      - step: "Create sales team without restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - Unlisted"
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - Unlisted"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_a.id"
+
+      - step: "Move the lead to the destination stage"
+        action: "write"
+        target: "lead"
+        values:
+          stage_id: "REC: stage_d.id"
+
+      - step: "Assert the lead moved"
+        action: "assert"
+        target: "lead"
+        asserts:
+          stage_id:
+            type: "m2o"
+            expected: "REC: stage_d"
+
+  - name:
+      "A user holding one of the restriction's allowed roles in the sales team must be
+      able to perform the restricted transition."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Role Test - A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Role Test - B"
+          sequence: 2
+
+      - step: "Create user"
+        action: "create"
+        model: "res.users"
+        save_as: "allowed_user"
+        values:
+          name: "Stage Restriction Role Test - Allowed User"
+          login: "stage_restriction_role_test_allowed@example.com"
+          groups_id:
+            - [4, "REF: base.group_user"]
+            - [4, "REF: ssi_lead.crm_lead_user_group"]
+            - [4, "REF: ssi_lead.crm_lead_all_group"]
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Role Test - Role"
+          code: "SRTR-ROLE-OK"
+
+      - step: "Create sales team with a from and to restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Role Test Team - Allowed"
+          member_ids: [[6, 0, ["REC: allowed_user.id"]]]
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - from_stage_id: "REC: stage_a.id"
+                to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Assign the role to the user"
+        action: "create"
+        model: "crm.team.member_role"
+        values:
+          team_id: "REC: team.id"
+          role_id: "REC: role.id"
+          user_ids: [[6, 0, ["REC: allowed_user.id"]]]
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Role Test Lead - Allowed"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_a.id"
+
+      - step: "Move the lead as the user with the role"
+        action: "write"
+        target: "lead"
+        as_user: "allowed_user"
+        values:
+          stage_id: "REC: stage_b.id"
+
+      - step: "Assert the lead moved"
+        action: "assert"
+        target: "lead"
+        asserts:
+          stage_id:
+            type: "m2o"
+            expected: "REC: stage_b"
+
+  - name:
+      "A lead without a sales team must never be blocked, even if an identical
+      restriction is configured on some sales team."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Test - No Team A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Test - No Team B"
+          sequence: 2
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - No Team"
+          code: "SRTR-NOTEAM"
+
+      - step: "Create sales team with a restriction"
+        action: "create"
+        model: "crm.team"
+        values:
+          name: "Stage Restriction Test Team - No Team"
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - from_stage_id: "REC: stage_a.id"
+                to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead without sales team"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - No Team"
+          team_id: false
+          stage_id: "REC: stage_a.id"
+
+      - step: "Move the lead"
+        action: "write"
+        target: "lead"
+        values:
+          stage_id: "REC: stage_b.id"
+
+      - step: "Assert the lead moved"
+        action: "assert"
+        target: "lead"
+        asserts:
+          stage_id:
+            type: "m2o"
+            expected: "REC: stage_b"
+
+  - name:
+      "A restriction must never block the initial stage set at creation time, even if
+      that stage would be forbidden as a destination on write()."
+    steps:
+      - step: "Create restricted stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Test - Create B"
+          sequence: 1
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - Create"
+          code: "SRTR-CREATE"
+
+      - step: "Create sales team with a to-only restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - Create"
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead directly on the restricted stage"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - Create"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_b.id"
+
+      - step: "Assert the lead is on the restricted stage"
+        action: "assert"
+        target: "lead"
+        asserts:
+          stage_id:
+            type: "m2o"
+            expected: "REC: stage_b"
+
+  - name:
+      'A "to-only" restriction (from empty) must allow the transition for a user with
+      the allowed role regardless of origin stage, and block a user without that role.'
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_c"
+        values:
+          name: "Stage Restriction Role Test - To Any C"
+          sequence: 1
+
+      - step: "Create target stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_target"
+        values:
+          name: "Stage Restriction Role Test - To Any Target"
+          sequence: 2
+
+      - step: "Create allowed user"
+        action: "create"
+        model: "res.users"
+        save_as: "allowed_user"
+        values:
+          name: "Stage Restriction Role Test - To Any Allowed"
+          login: "stage_restriction_role_test_toany_allowed@example.com"
+          groups_id:
+            - [4, "REF: base.group_user"]
+            - [4, "REF: ssi_lead.crm_lead_user_group"]
+            - [4, "REF: ssi_lead.crm_lead_all_group"]
+
+      - step: "Create other user"
+        action: "create"
+        model: "res.users"
+        save_as: "other_user"
+        values:
+          name: "Stage Restriction Role Test - To Any Other"
+          login: "stage_restriction_role_test_toany_other@example.com"
+          groups_id:
+            - [4, "REF: base.group_user"]
+            - [4, "REF: ssi_lead.crm_lead_user_group"]
+            - [4, "REF: ssi_lead.crm_lead_all_group"]
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Role Test - To Any"
+          code: "SRTR-TOANY"
+
+      - step: "Create sales team with a to-only restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Role Test Team - To Any"
+          member_ids: [[6, 0, ["REC: allowed_user.id", "REC: other_user.id"]]]
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - to_stage_id: "REC: stage_target.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Assign the role to the allowed user only"
+        action: "create"
+        model: "crm.team.member_role"
+        values:
+          team_id: "REC: team.id"
+          role_id: "REC: role.id"
+          user_ids: [[6, 0, ["REC: allowed_user.id"]]]
+
+      - step: "Create lead for the allowed user"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead_allowed"
+        values:
+          name: "Stage Restriction Role Test Lead - To Any Allowed"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_c.id"
+
+      - step: "Create lead for the other user"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead_blocked"
+        values:
+          name: "Stage Restriction Role Test Lead - To Any Blocked"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_c.id"
+
+      - step: "Move the lead as the allowed user"
+        action: "write"
+        target: "lead_allowed"
+        as_user: "allowed_user"
+        values:
+          stage_id: "REC: stage_target.id"
+
+      - step: "Assert the lead moved"
+        action: "assert"
+        target: "lead_allowed"
+        asserts:
+          stage_id:
+            type: "m2o"
+            expected: "REC: stage_target"
+
+      - step: "Moving a lead as the user without the role is refused"
+        action: "write"
+        target: "lead_blocked"
+        as_user: "other_user"
+        expect_error:
+          type: "UserError"
+          message_contains: "restricted to role(s):"
+        values:
+          stage_id: "REC: stage_target.id"
+
+  - name:
+      "A restriction with both from_stage_id and to_stage_id set must block that exact
+      stage pair transition."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Test - A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Test - B"
+          sequence: 2
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - Pair"
+          code: "SRTR-PAIR"
+
+      - step: "Create sales team with a from and to restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - Pair"
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - from_stage_id: "REC: stage_a.id"
+                to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - Pair"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_a.id"
+
+      - step: "Moving the lead along the restricted pair is refused"
+        action: "write"
+        target: "lead"
+        expect_error:
+          type: "UserError"
+          message_contains: "restricted to role(s):"
+        values:
+          stage_id: "REC: stage_b.id"
+
+  - name:
+      "A restriction with only from_stage_id set must block moving away from that stage
+      to any destination."
+    steps:
+      - step: "Create restricted origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Test - From Only A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_c"
+        values:
+          name: "Stage Restriction Test - From Only C"
+          sequence: 2
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - From Only"
+          code: "SRTR-FROM"
+
+      - step: "Create sales team with a from-only restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - From Only"
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - from_stage_id: "REC: stage_a.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - From Only"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_a.id"
+
+      - step: "Moving the lead away from the stage is refused"
+        action: "write"
+        target: "lead"
+        expect_error:
+          type: "UserError"
+          message_contains: "restricted to role(s):"
+        values:
+          stage_id: "REC: stage_c.id"
+
+  - name:
+      "A restriction with only to_stage_id set must block moving into that stage from
+      any origin."
+    steps:
+      - step: "Create restricted destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Test - To Only B"
+          sequence: 1
+
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_c"
+        values:
+          name: "Stage Restriction Test - To Only C"
+          sequence: 2
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - To Only"
+          code: "SRTR-TO"
+
+      - step: "Create sales team with a to-only restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - To Only"
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Lead - To Only"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_c.id"
+
+      - step: "Moving the lead into the stage is refused"
+        action: "write"
+        target: "lead"
+        expect_error:
+          type: "UserError"
+          message_contains: "restricted to role(s):"
+        values:
+          stage_id: "REC: stage_b.id"
+
+  - name:
+      "A user who is a team member but does NOT hold any of the restriction's allowed
+      roles must be blocked from performing the restricted transition."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Role Test - No Role A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Role Test - No Role B"
+          sequence: 2
+
+      - step: "Create user"
+        action: "create"
+        model: "res.users"
+        save_as: "unassigned_user"
+        values:
+          name: "Stage Restriction Role Test - Unassigned User"
+          login: "stage_restriction_role_test_norole@example.com"
+          groups_id:
+            - [4, "REF: base.group_user"]
+            - [4, "REF: ssi_lead.crm_lead_user_group"]
+            - [4, "REF: ssi_lead.crm_lead_all_group"]
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Role Test - No Role"
+          code: "SRTR-ROLE-NO"
+
+      - step: "Create sales team with a from and to restriction"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Role Test Team - No Role"
+          member_ids: [[6, 0, ["REC: unassigned_user.id"]]]
+          stage_restriction_ids:
+            - - 0
+              - 0
+              - from_stage_id: "REC: stage_a.id"
+                to_stage_id: "REC: stage_b.id"
+                role_ids: [[6, 0, ["REC: role.id"]]]
+
+      - step: "Create lead"
+        action: "create"
+        model: "crm.lead"
+        save_as: "lead"
+        values:
+          name: "Stage Restriction Role Test Lead - No Role"
+          team_id: "REC: team.id"
+          stage_id: "REC: stage_a.id"
+
+      - step: "Moving the lead as a member without the role is refused"
+        action: "write"
+        target: "lead"
+        as_user: "unassigned_user"
+        expect_error:
+          type: "UserError"
+          message_contains: "restricted to role(s):"
+        values:
+          stage_id: "REC: stage_b.id"
+
+  - name:
+      "crm.team.stage_restriction must reject a line where both from_stage_id and
+      to_stage_id are empty, even when role_ids is set (proves it is the from/to
+      constraint that fails, not role)."
+    steps:
+      - step: "Create sales team"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - Constraint"
+
+      - step: "Create role"
+        action: "create"
+        model: "crm_team_role"
+        save_as: "role"
+        values:
+          name: "Stage Restriction Test Role - Constraint"
+          code: "SRTR-CONS"
+
+      - step: "A restriction without from and to stage is refused"
+        action: "create"
+        model: "crm.team.stage_restriction"
+        expect_error:
+          type: "ValidationError"
+          message_contains: 'Problem: Both "From Stage" and "To Stage" are empty.'
+        values:
+          team_id: "REC: team.id"
+          role_ids: [[6, 0, ["REC: role.id"]]]
+
+  - name:
+      "crm.team.stage_restriction must reject a line with no role_ids, even when
+      from_stage_id/to_stage_id are set."
+    steps:
+      - step: "Create origin stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_a"
+        values:
+          name: "Stage Restriction Test - Requires Role A"
+          sequence: 1
+
+      - step: "Create destination stage"
+        action: "create"
+        model: "crm.stage"
+        save_as: "stage_b"
+        values:
+          name: "Stage Restriction Test - Requires Role B"
+          sequence: 2
+
+      - step: "Create sales team"
+        action: "create"
+        model: "crm.team"
+        save_as: "team"
+        values:
+          name: "Stage Restriction Test Team - Requires Role"
+
+      - step: "A restriction without any role is refused"
+        action: "create"
+        model: "crm.team.stage_restriction"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "Problem: No allowed role is set on this stage restriction."
+        values:
+          team_id: "REC: team.id"
+          from_stage_id: "REC: stage_a.id"
+          to_stage_id: "REC: stage_b.id"
