@@ -37,6 +37,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-001"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm first promotion code"
@@ -44,11 +45,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving first promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve first promotion code"
         action: "call"
@@ -66,6 +67,7 @@ scenarios:
         save_as: "code_2"
         values:
           name: "LEAD-PROMO-002"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm second promotion code"
@@ -73,11 +75,11 @@ scenarios:
         target: "code_2"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving second promotion code"
-        action: "call"
-        target: "code_2"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve second promotion code"
         action: "call"
@@ -128,6 +130,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-101"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm first promotion code"
@@ -135,11 +138,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving first promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve first promotion code"
         action: "call"
@@ -153,6 +156,7 @@ scenarios:
         save_as: "code_2"
         values:
           name: "LEAD-PROMO-102"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm second promotion code"
@@ -160,11 +164,11 @@ scenarios:
         target: "code_2"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving second promotion code"
-        action: "call"
-        target: "code_2"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve second promotion code"
         action: "call"
@@ -178,6 +182,7 @@ scenarios:
         save_as: "code_3"
         values:
           name: "LEAD-PROMO-103"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm third promotion code"
@@ -185,11 +190,11 @@ scenarios:
         target: "code_3"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving third promotion code"
-        action: "call"
-        target: "code_3"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve third promotion code"
         action: "call"
@@ -256,6 +261,7 @@ scenarios:
         save_as: "code_1"
         values:
           name: "LEAD-PROMO-201"
+          user_id: "REF: base.user_admin"
           type_id: "REC: ptype.id"
 
       - step: "Confirm promotion code"
@@ -263,11 +269,11 @@ scenarios:
         target: "code_1"
         method: "action_confirm"
         as_user: "base.user_admin"
-
-      - step: "Invalidate cache before approving promotion code"
-        action: "call"
-        target: "code_1"
-        method: "invalidate_cache"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
 
       - step: "Approve promotion code"
         action: "call"
