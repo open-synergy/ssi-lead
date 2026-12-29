@@ -52,3 +52,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:ssi_lead_risk_analysis.field_crm_lead__risk_analysis_state
 msgid "State"
 msgstr ""
+
+#. module: ssi_lead_risk_analysis
+#: model:ir.model.fields,help:ssi_lead_risk_analysis.field_crm_lead__risk_analysis_state
+msgid ""
+"Workflow status of the document\n"
+"\n"
+"* 'draft' is the only base state provided by this mixin.\n"
+"* Other states (e.g. confirmed, done, cancel) are added by derivative mixin\n"
+"  modules (such as confirm/done/cancel mixins) via 'selection_add'."
+msgstr ""
