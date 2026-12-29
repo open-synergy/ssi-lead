@@ -4,7 +4,7 @@
 
 {
     "name": "Lead Enhancement",
-    "version": "14.0.2.19.3",
+    "version": "14.0.2.19.4",
     "website": "https://simetri-sinergi.id",
     "author": "OpenSynergy Indonesia, PT. Simetri Sinergi Indonesia",
     "contributors": [
