@@ -105,6 +105,11 @@ class CrmLead(models.Model):
         "stage_log_ids.date",
     )
     def _compute_latest_stage_log_id(self):
+        """Determine the most recent stage log of each lead.
+
+        The log with the latest ``date`` wins; the field is emptied when the
+        lead has no stage log.
+        """
         StageLog = self.env["crm.lead.stage.log"]  # pylint: disable=invalid-name
         for record in self:
             latest = StageLog.search(
@@ -116,6 +121,14 @@ class CrmLead(models.Model):
 
     @api.depends()
     def _compute_days_hours_on_stage(self):
+        """Compute how long each lead has stayed on its latest logged stage.
+
+        The time elapsed since ``latest_log_datetime`` is split into whole
+        days (``days_on_stage``) and remaining whole hours
+        (``hours_on_stage``). Both are zero when there is no log date. The
+        method has no field dependency, so the reminder cron calls it to
+        refresh the stored values.
+        """
         now = fields.Datetime.now()
         for record in self:
             if record.latest_log_datetime:
@@ -130,6 +143,12 @@ class CrmLead(models.Model):
 
     @api.model
     def _cron_check_send_reminders(self):
+        """Send due stage reminders for all open leads.
+
+        Entry point of the scheduled action. It takes active leads whose stage
+        is not a won stage, refreshes their time on stage and then sends the
+        reminders that are due.
+        """
         records = self.search(
             [
                 ("active", "=", True),
@@ -140,6 +159,13 @@ class CrmLead(models.Model):
         records._check_and_send_reminders()
 
     def _check_and_send_reminders(self):
+        """Send the reminders that are due on each lead.
+
+        A reminder is due when it targets the current stage of the lead, has
+        not reached ``number_of_reminder`` and the time on stage is at least
+        its threshold. Sending posts a message on the lead, increments the
+        reminder counter and commits the cursor.
+        """
         for record in self:
             for reminder in record.reminder_ids:
                 if reminder.reminder_count >= reminder.number_of_reminder:
@@ -157,6 +183,12 @@ class CrmLead(models.Model):
         "contractor_id",
     )
     def _compute_allowed_contact_contractor_ids(self):
+        """Determine which contacts may be picked for the contractor.
+
+        These are the partners of type ``contact`` under the commercial entity
+        of ``contractor_id``, excluding the contractor itself. The result is
+        empty when no contractor is set.
+        """
         Partner = self.env["res.partner"]  # pylint: disable=invalid-name
         for record in self:
             result = []
@@ -170,6 +202,17 @@ class CrmLead(models.Model):
             record.allowed_contact_contractor_ids = result
 
     def _check_stage_transition_restriction(self, values):
+        """Block a stage change the current user holds no allowed role for.
+
+        Leads without a sales team, or already on the target stage, are not
+        checked. Restrictions of the team match on their from and to stage,
+        where an empty stage matches any stage. The move is refused when at
+        least one restriction matches and the user has none of the roles they
+        allow.
+
+        :param values: values being written; ``stage_id`` is the target stage
+        :raises UserError: if the current user may not perform the transition
+        """
         new_stage_id = values.get("stage_id")
         for record in self:
             if not record.team_id:
@@ -194,8 +237,9 @@ class CrmLead(models.Model):
             ).mapped("role_id")
             if allowed_roles & user_roles:
                 continue
-            error_message = _(
-                """
+            error_message = (
+                _(
+                    """
 Context: Change Opportunity Stage
 Database ID: %s
 Problem: Moving a lead of sales team "%s" from stage "%s" to stage "%s" is
@@ -203,6 +247,7 @@ restricted to role(s): %s. User "%s" holds none of those roles in this team.
 Solution: Ask a user with one of the required roles to move the stage, or
 update Member Roles / Stage Restrictions of sales team "%s".
 """
+                )
                 % (
                     record.id,
                     record.team_id.name,
@@ -217,6 +262,15 @@ update Member Roles / Stage Restrictions of sales team "%s".
 
     @api.model
     def create(self, values):
+        """Create the lead together with its initial tracking records.
+
+        Overridden to generate the document sequence (a failure there is
+        ignored), to log the initial stage and to copy the reminders of the
+        sales team onto the new lead.
+
+        :param values: values of the new lead
+        :return: the created ``crm.lead`` record
+        """
         _super = super(CrmLead, self)  # pylint: disable=super-with-arguments
         result = _super.create(values)
         try:
@@ -248,6 +302,16 @@ update Member Roles / Stage Restrictions of sales team "%s".
         return result
 
     def write(self, values):
+        """Update the leads while enforcing and recording stage changes.
+
+        Overridden so that, when ``stage_id`` is written, the team stage
+        restrictions are checked before saving and a stage log is created for
+        every lead afterwards.
+
+        :param values: values to write
+        :return: result of the standard ``write``
+        :raises UserError: if a stage restriction forbids the transition
+        """
         if "stage_id" in values:
             self._check_stage_transition_restriction(values)
         result = super(CrmLead, self).write(  # pylint: disable=super-with-arguments
