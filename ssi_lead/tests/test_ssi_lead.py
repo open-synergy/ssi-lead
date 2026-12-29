@@ -10,6 +10,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSsiLead(YamlTransactionCase):
+    """Tests of the lead enhancement models."""
+
     def test_ssi_lead(self):
         self.run_yaml_scenario("test_data_ssi_lead.yaml")
 
@@ -602,3 +604,96 @@ class TestSsiLead(YamlTransactionCase):
 
         with self.assertRaises(UserError):
             lead_blocked.with_user(other_user).write({"stage_id": stage_target.id})
+
+    def _create_naming_records(self):
+        """Create one record of each detail model of a lead and its team.
+
+        :return: dict of the created records keyed by short name
+        """
+        stage = self.env["crm.stage"].create({"name": "Naming Stage"})
+        role = self.env["crm_team_role"].create(
+            {"name": "Naming Role", "code": "NAMING-ROLE"}
+        )
+        team = self.env["crm.team"].create({"name": "Naming Team"})
+        lead = self.env["crm.lead"].create({"name": "Naming Lead"})
+        template = self.env["mail.template"].create(
+            {
+                "name": "Naming Template",
+                "model_id": self.env.ref("crm.model_crm_lead").id,
+            }
+        )
+        user_ids = [(6, 0, [self.env.ref("base.user_admin").id])]
+        reminder_values = {
+            "stage_id": stage.id,
+            "email_template_id": template.id,
+            "user_ids": user_ids,
+        }
+        return {
+            "lead_reminder": self.env["crm.lead.reminder"].create(
+                dict(reminder_values, lead_id=lead.id)
+            ),
+            "log": self.env["crm.lead.stage.log"].create(
+                {
+                    "lead_id": lead.id,
+                    "stage_id": stage.id,
+                    "date": "2026-03-01 10:30:00",
+                }
+            ),
+            "member_role": self.env["crm.team.member_role"].create(
+                {"team_id": team.id, "role_id": role.id, "user_ids": user_ids}
+            ),
+            "team_reminder": self.env["crm.team.reminder"].create(
+                dict(reminder_values, team_id=team.id)
+            ),
+            "restriction": self.env["crm.team.stage_restriction"].create(
+                {
+                    "team_id": team.id,
+                    "to_stage_id": stage.id,
+                    "role_ids": [(6, 0, [role.id])],
+                }
+            ),
+        }
+
+    def test_detail_models_display_name(self):
+        """Each detail model is named after its parent and distinguisher.
+
+        Python test, trigger ``P1`` (``L-01``/``L-02``): the value returned
+        by ``name_get`` is asserted.
+        """
+        records = self._create_naming_records()
+        expected = {
+            "lead_reminder": "Naming Lead - Naming Stage",
+            "log": "Naming Lead - Naming Stage (2026-03-01 17:30)",
+            "member_role": "Naming Team - Naming Role",
+            "team_reminder": "Naming Team - Naming Stage",
+            "restriction": "Naming Team: * -> Naming Stage",
+        }
+        for key, name in expected.items():
+            record = records[key].with_context(tz="Asia/Jakarta")
+            self.assertEqual(record.display_name, name)
+
+    def test_detail_models_name_search(self):
+        """Each detail model is found by the names that make up its label.
+
+        Python test, trigger ``P1`` (``L-01``/``L-02``): the value returned
+        by ``name_search`` is asserted.
+        """
+        records = self._create_naming_records()
+        searches = {
+            "Naming Lead": ["lead_reminder", "log"],
+            "Naming Team": ["member_role", "team_reminder", "restriction"],
+            "Naming Role": ["member_role"],
+            "Naming Stage": [
+                "lead_reminder",
+                "log",
+                "team_reminder",
+                "restriction",
+            ],
+        }
+        for text, keys in searches.items():
+            for key in keys:
+                record = records[key]
+                found = [res[0] for res in record.name_search(text)]
+                self.assertIn(record.id, found, "%s by %s" % (key, text))
+        for record in records.values():
+            self.assertFalse(record.name_search("No Such Naming Text"))
