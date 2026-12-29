@@ -7,6 +7,11 @@ Lead - Related Attachment Integration
 =====================================
 
 
+Work Instruction
+================
+
+* `Create Lead (Related Attachment) <docs/crm_lead/01-create.html>`_
+
 Installation
 ============
 
