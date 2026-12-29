@@ -16,5 +16,9 @@ class CrmLead(models.Model):  # pylint: disable=too-few-public-methods
 
     @api.onchange("partner_id")
     def onchange_risk_analysis_id(self):
+        """Bind the mixin risk analysis onchange to the lead customer.
+
+        :return: the result of the mixin onchange.
+        """
         _super = super(CrmLead, self)  # pylint: disable=super-with-arguments
         return _super.onchange_risk_analysis_id()  # pylint: disable=missing-return
