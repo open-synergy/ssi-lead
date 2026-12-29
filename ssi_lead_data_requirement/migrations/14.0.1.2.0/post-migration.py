@@ -20,6 +20,14 @@ _RES_MODEL = "crm.lead"
 
 
 def _migrate_junction_table(cr):
+    """Copy the lead/data requirement links to the document model.
+
+    Rows of the ``rel_lead_2_data_requirement`` junction table are inserted
+    into ``data_requirement_document`` with ``crm.lead`` as the related
+    model. Nothing is done when the junction table does not exist.
+
+    :param cr: database cursor
+    """
     openupgrade.logged_query(
         cr,
         """
@@ -52,4 +60,9 @@ def _migrate_junction_table(cr):
 
 @openupgrade.migrate()
 def migrate(env, version):
+    """Move the lead data requirements into ``data_requirement.document``.
+
+    :param env: Odoo environment
+    :param version: installed module version before the upgrade
+    """
     _migrate_junction_table(env.cr)

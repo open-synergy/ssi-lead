@@ -9,5 +9,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSsiLeadDataRequirement(YamlTransactionCase):
+    """Scenario tests for data requirements on ``crm.lead``."""
+
     def test_ssi_lead_data_requirement(self):
+        """Create a lead that carries the data requirement mixin."""
         self.run_yaml_scenario("test_data_ssi_lead_data_requirement.yaml")
