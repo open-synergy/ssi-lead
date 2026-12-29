@@ -14,8 +14,11 @@
     "depends": [
         "ssi_lead",
         "ssi_data_requirement_mixin",
+        "web_tour",
     ],
-    "data": [],
+    "data": [
+        "views/assets.xml",
+    ],
     "demo": [],
     "images": [],
 }

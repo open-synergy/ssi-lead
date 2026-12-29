@@ -6,6 +6,10 @@
 Lead - Data Requirement Integration
 ===================================
 
+Work Instruction
+================
+
+* `Create Lead (Data Requirement) <docs/crm_lead/01-create.html>`_
 
 Installation
 ============
