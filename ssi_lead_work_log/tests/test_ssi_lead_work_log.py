@@ -9,5 +9,8 @@ from odoo.tests import tagged
 
 @tagged("post_install", "-at_install")
 class TestSsiLeadWorkLog(YamlTransactionCase):
+    """Test the work log integration of ``crm.lead``."""
+
     def test_ssi_lead_work_log(self):
+        """Run the lead creation scenario with the work log mixin."""
         self.run_yaml_scenario("test_data_ssi_lead_work_log.yaml")
